@@ -1,0 +1,96 @@
+You are an expert web designer and developer. I would like to recreate the website design shown in the attached image using HTML and CSS, and ensure the website is fully responsive on all devices.
+
+The website belongs to my company, Wardak Construction Company, a professional construction and engineering company based in Afghanistan. The company provides services including residential construction, commercial building projects, road construction, renovation, architecture, engineering consulting, and project management.
+
+Please do not copy the exact content from the original design. Instead, create new and unique content that matches my company’s brand identity, professionalism, and construction industry standards.
+
+Requirements
+Create a modern and professional construction company website design
+Use clean and responsive HTML5 and CSS3
+Include the following sections:
+Navigation Bar
+Hero Section
+About Us
+Services
+Projects
+Credentials
+Testimonials
+Contact Us
+Footer
+Use construction-related colors and styling (yellow, black, white, gray, etc.)
+Ensure the design is fully responsive for mobile, tablet, and desktop devices
+Add smooth hover effects and transitions
+Use placeholder images related to construction projects, buildings, engineers, and heavy equipment if necessary
+Keep the code beginner-friendly, clean, and well organized
+Navigation Menu
+
+Include the following menu items:
+
+Home
+About Us
+Services
+Projects
+Credentials
+Contact Us
+Services Section
+
+Include services such as:
+
+Residential Construction
+Commercial Construction
+Road & Infrastructure Development
+Building Renovation
+Architecture & Design
+Project Management
+Projects Section
+
+Showcase sample projects such as:
+
+Modern Villa Construction
+Highway Development Project
+Office Building Construction
+School & Hospital Infrastructure
+Bridge Construction
+Credentials Section
+
+Include company strengths such as:
+
+Experienced Engineers
+Certified Construction Team
+Quality Assurance
+Timely Project Delivery
+Modern Equipment & Technology
+Contact Section
+
+Include:
+
+Office Address in Afghanistan
+Phone Number
+Email Address
+Contact Form
+Additional Design Features
+Add a call-to-action button in the hero section
+Use cards for services and projects
+Add animations or hover effects
+Use modern typography and spacing
+Include a professional footer with social media icons
+Code Requirements
+
+I will use the code inside the CodePen application, so please provide:
+
+HTML code separately
+CSS code separately
+Optional JavaScript code separately (if needed)
+Also Explain Clearly
+Where to paste the HTML code in CodePen
+Where to paste the CSS code
+Where to paste the JavaScript code
+How to run and preview the project in CodePen
+
+Please generate complete working code for a modern and responsive construction company website for Afghanistan.
+
+
+
+
+
+mwccc.github.io
