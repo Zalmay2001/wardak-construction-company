@@ -27,13 +27,27 @@ const createContact = async (req, res) => {
 // Get All Messages (Admin)
 const getContacts = async (req, res) => {
     try {
-        const contacts = await Contact.find().sort({
-            createdAt: -1
-        });
+
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+
+        const skip = (page - 1) * limit;
+
+        const totalContacts =
+            await Contact.countDocuments();
+
+        const contacts = await Contact.find()
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(limit);
 
         res.status(200).json({
             success: true,
-            count: contacts.length,
+            page,
+            limit,
+            totalContacts,
+            totalPages:
+                Math.ceil(totalContacts / limit),
             data: contacts
         });
 

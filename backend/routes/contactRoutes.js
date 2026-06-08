@@ -56,10 +56,20 @@ router.post("/", createContact);
  *       - Contacts
  *     security:
  *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
  *     responses:
  *       200:
  *         description: List of contact messages
  */
+router.get("/", protect, adminOnly, getContacts);
 router.get("/", protect, adminOnly, getContacts);
 
 /**
