@@ -21,7 +21,9 @@ app.use(cors());
 app.use(express.json());
 
 const userRoutes = require("./routes/userRoutes");
+const testimonialRoutes = require("./routes/testimonialRoutes");
 
+app.use("/api/testimonials", testimonialRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/services", serviceRoutes);
