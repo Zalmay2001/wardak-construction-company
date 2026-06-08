@@ -10,6 +10,7 @@ const swaggerSpec = require("./config/swagger");
 const projectRoutes = require("./routes/projectRoutes");
 const serviceRoutes = require("./routes/serviceRoutes");
 const contactRoutes = require("./routes/contactRoutes");
+const dashboardRoutes = require("./routes/dashboardRoutes");
 
 app.use(
     "/api-docs",
@@ -28,6 +29,7 @@ app.use("/api/users", userRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/services", serviceRoutes);
 app.use("/api/contacts", contactRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 
 mongoose.connect(process.env.MONGO_URI)
