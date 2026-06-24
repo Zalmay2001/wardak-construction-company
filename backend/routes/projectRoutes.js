@@ -6,12 +6,55 @@ const {
     getProjects,
     getProjectById,
     updateProject,
-    deleteProject
+    deleteProject,
+    getTrashProjects,
+    getTrashCount,
+    restoreProject,
+    purgeProject,
+    emptyTrash
 } = require("../controllers/projectController");
 
 const protect = require("../middleware/authMiddleware");
 const adminOnly = require("../middleware/adminMiddleware");
 const upload = require("../middleware/projectUpload");
+
+// ================================================================
+// TRASH ROUTES (MUST BE BEFORE /:id ROUTES)
+// ================================================================
+
+/**
+ * GET /api/projects/trash
+ * Get all soft-deleted projects (Admin only)
+ */
+router.get("/trash", protect, adminOnly, getTrashProjects);
+
+/**
+ * GET /api/projects/trash/count
+ * Get count of trashed projects for badge (Admin only)
+ */
+router.get("/trash/count", protect, adminOnly, getTrashCount);
+
+/**
+ * PUT /api/projects/restore/:id
+ * Restore a project from trash (Admin only)
+ */
+router.put("/restore/:id", protect, adminOnly, restoreProject);
+
+/**
+ * DELETE /api/projects/purge/:id
+ * Permanently delete a specific project from trash (Admin only)
+ */
+router.delete("/purge/:id", protect, adminOnly, purgeProject);
+
+/**
+ * DELETE /api/projects/empty-trash
+ * Empty entire project trash (Admin only)
+ */
+router.delete("/empty-trash", protect, adminOnly, emptyTrash);
+
+// ================================================================
+// CRUD ROUTES (KEEP AT THE BOTTOM)
+// ================================================================
 
 /**
  * @swagger
@@ -30,7 +73,6 @@ const upload = require("../middleware/projectUpload");
  *             type: object
  *             required:
  *               - title
- *               - description
  *             properties:
  *               title:
  *                 type: string
@@ -64,11 +106,47 @@ router.post(
  *     summary: Get all projects
  *     tags:
  *       - Projects
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Search by title, description, location or category
+ *       - in: query
+ *         name: category
+ *         schema:
+ *           type: string
+ *         description: Filter by category
+ *       - in: query
+ *         name: completed
+ *         schema:
+ *           type: boolean
+ *         description: Filter by completed status
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *         description: Page number
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           default: 10
+ *         description: Number of records per page
+ *       - in: query
+ *         name: sort
+ *         schema:
+ *           type: string
+ *           default: -createdAt
+ *         description: Sort order (-createdAt or createdAt)
  *     responses:
  *       200:
  *         description: List of projects
  */
-router.get("/", getProjects);
+router.get("/", protect, getProjects);
 
 /**
  * @swagger

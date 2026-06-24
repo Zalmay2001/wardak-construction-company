@@ -20,7 +20,8 @@ const projectSchema = new mongoose.Schema(
 
     category: {
       type: String,
-      required: true
+      default: "Uncategorized"   // ✅ Auto-default when missing
+      // NO "required: true" – it's now optional
     },
 
     image: {
@@ -29,6 +30,11 @@ const projectSchema = new mongoose.Schema(
     },
 
     completed: {
+      type: Boolean,
+      default: false
+    },
+
+    isDeleted: {
       type: Boolean,
       default: false
     }

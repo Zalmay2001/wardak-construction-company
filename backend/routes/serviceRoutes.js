@@ -6,12 +6,83 @@ const {
     getServices,
     getServiceById,
     updateService,
-    deleteService
+    deleteService,
+    getTrash,
+    getTrashCount,
+    restoreService,
+    purgeService,
+    emptyTrash
 } = require("../controllers/serviceController");
 
 const protect = require("../middleware/authMiddleware");
 const adminOnly = require("../middleware/adminMiddleware");
 const upload = require("../middleware/serviceUpload");
+
+// ================================================================
+// TRASH ROUTES (MUST BE BEFORE /:id ROUTES)
+// ================================================================
+
+/**
+ * GET /api/services/trash
+ * Get all soft-deleted services (Admin only)
+ */
+router.get("/trash", protect, adminOnly, getTrash);
+
+/**
+ * GET /api/services/trash/count
+ * Get count of trashed services for badge (Admin only)
+ */
+router.get("/trash/count", protect, adminOnly, getTrashCount);
+
+/**
+ * PUT /api/services/restore/:id
+ * Restore a service from trash (Admin only)
+ */
+router.put("/restore/:id", protect, adminOnly, restoreService);
+
+/**
+ * DELETE /api/services/purge/:id
+ * Permanently delete a specific service from trash (Admin only)
+ */
+router.delete("/purge/:id", protect, adminOnly, purgeService);
+
+/**
+ * DELETE /api/services/empty-trash
+ * Empty entire service trash (Admin only)
+ */
+router.delete("/empty-trash", protect, adminOnly, emptyTrash);
+
+// ================================================================
+// CRUD ROUTES (KEEP AT THE BOTTOM)
+// ================================================================
+
+/**
+ * @swagger
+ * /api/services:
+ *   get:
+ *     summary: Get all services
+ *     tags: [Services]
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Search by title or description
+ *     responses:
+ *       200:
+ *         description: List of services
+ *       500:
+ *         description: Server error
+ */
+router.get("/", getServices);
 
 /**
  * @swagger
@@ -29,7 +100,6 @@ const upload = require("../middleware/serviceUpload");
  *             type: object
  *             required:
  *               - title
- *               - description
  *             properties:
  *               title:
  *                 type: string
@@ -53,28 +123,7 @@ router.post(
     upload.single("image"),
     createService
 );
-/**
- * @swagger
- * /api/services:
- *   get:
- *     summary: Get all services
- *     tags: [Services]
- *     parameters:
- *       - in: query
- *         name: page
- *         schema:
- *           type: integer
- *       - in: query
- *         name: limit
- *         schema:
- *           type: integer
- *     responses:
- *       200:
- *         description: List of services
- *       500:
- *         description: Server error
- */
-router.get("/", getServices);
+
 /**
  * @swagger
  * /api/services/{id}:
@@ -96,6 +145,7 @@ router.get("/", getServices);
  *         description: Server error
  */
 router.get("/:id", getServiceById);
+
 /**
  * @swagger
  * /api/services/{id}:
@@ -141,6 +191,7 @@ router.put(
     upload.single("image"),
     updateService
 );
+
 /**
  * @swagger
  * /api/services/{id}:

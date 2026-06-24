@@ -1,205 +1,391 @@
 const Service = require("../models/service");
+const getFullImageUrl = require("../utils/getFullImageUrl");
+const asyncHandler = require("../middleware/asyncHandler");
 const fs = require("fs");
 const path = require("path");
+const { logActivity } = require("../utils/logService");
 
-// Create Service
-const createService = async (req, res) => {
-    try {
+// =========================
+// CREATE SERVICE
+// =========================
+const createService = asyncHandler(async (req, res) => {
+    const { title, description, active } = req.body;
 
-        const service = await Service.create({
-            title: req.body.title,
-            description: req.body.description,
-            active: req.body.active,
-            image: req.file
-                ? `/uploads/services/${req.file.filename}`
-                : ""
-        });
-
-        res.status(201).json({
-            success: true,
-            data: service
-        });
-
-    } catch (error) {
-        res.status(500).json({
+    if (!title) {
+        return res.status(400).json({
             success: false,
-            message: error.message
+            message: "Missing required field: 'title' is required."
         });
     }
-};
 
-// Get All Services
-const getServices = async (req, res) => {
-    try {
+    const service = await Service.create({
+        title: title.trim(),
+        description: description?.trim() || "",
+        active: active === "true" || active === true || active === undefined ? true : false,
+        image: req.file ? `/uploads/services/${req.file.filename}` : ""
+    });
 
-        const page = parseInt(req.query.page) || 1;
-        const limit = parseInt(req.query.limit) || 10;
+    const response = service.toObject();
 
-        const skip = (page - 1) * limit;
+    res.status(201).json({
+        success: true,
+        data: {
+            ...response,
+            image: getFullImageUrl(req, response.image)
+        }
+    });
 
-        const totalServices =
-            await Service.countDocuments();
+    setImmediate(() => {
+        logActivity({
+            userId: req.user?.id || null,
+            action: 'SERVICE_CREATED',
+            details: {
+                serviceId: service._id,
+                title: service.title,
+                active: service.active
+            },
+            req
+        });
+    });
+});
 
-        const services = await Service.find()
-            .sort({ createdAt: -1 })
-            .skip(skip)
-            .limit(limit);
+// =========================
+// GET ALL SERVICES
+// =========================
+const getServices = asyncHandler(async (req, res) => {
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const skip = (page - 1) * limit;
+    const search = req.query.search || "";
 
-        res.status(200).json({
-            success: true,
+    const filter = { isDeleted: false };
+
+    if (search) {
+        filter.$or = [
+            { title: { $regex: search, $options: "i" } },
+            { description: { $regex: search, $options: "i" } }
+        ];
+    }
+
+    const totalServices = await Service.countDocuments(filter);
+    const sort = req.query.sort || "-createdAt";
+
+    const services = await Service.find(filter)
+        .sort(sort)
+        .skip(skip)
+        .limit(limit)
+        .lean();
+
+    const updatedServices = services.map(service => ({
+        ...service,
+        image: getFullImageUrl(req, service.image)
+    }));
+
+    res.status(200).json({
+        success: true,
+        data: updatedServices,
+        meta: {
             page,
             limit,
             totalServices,
-            totalPages:
-                Math.ceil(totalServices / limit),
-            data: services
-        });
+            totalPages: Math.ceil(totalServices / limit)
+        }
+    });
+});
 
-    } catch (error) {
-        res.status(500).json({
+// =========================
+// GET SINGLE SERVICE
+// =========================
+const getServiceById = asyncHandler(async (req, res) => {
+    const service = await Service.findOne({
+        _id: req.params.id,
+        isDeleted: false
+    });
+
+    if (!service) {
+        return res.status(404).json({
             success: false,
-            message: error.message
+            message: "Service not found"
         });
     }
-};
 
-// Get Single Service
-const getServiceById = async (req, res) => {
-    try {
+    const response = service.toObject();
 
-        const service = await Service.findById(req.params.id);
-
-        if (!service) {
-            return res.status(404).json({
-                success: false,
-                message: "Service not found"
-            });
+    res.status(200).json({
+        success: true,
+        data: {
+            ...response,
+            image: getFullImageUrl(req, response.image)
         }
+    });
+});
 
-        res.status(200).json({
-            success: true,
-            data: service
-        });
+// =========================
+// UPDATE SERVICE
+// =========================
+const updateService = asyncHandler(async (req, res) => {
+    const service = await Service.findOne({
+        _id: req.params.id,
+        isDeleted: false
+    });
 
-    } catch (error) {
-        res.status(500).json({
+    if (!service) {
+        return res.status(404).json({
             success: false,
-            message: error.message
+            message: "Service not found"
         });
     }
-};
 
-// Update Service
-const updateService = async (req, res) => {
-    try {
-
-        const service = await Service.findById(req.params.id);
-
-        if (!service) {
-            return res.status(404).json({
-                success: false,
-                message: "Service not found"
-            });
-        }
-
-        service.title =
-            req.body.title || service.title;
-
-        service.description =
-            req.body.description || service.description;
-
-        if (req.body.active !== undefined) {
-            service.active = req.body.active;
-        }
-
-        // Update image only if new image uploaded
-        if (req.file) {
-
-            // Delete old image
-            if (service.image) {
-
-                const imageName =
-                    service.image.split("/").pop();
-
-                const imagePath = path.join(
-                    __dirname,
-                    "../uploads/services",
-                    imageName
-                );
-
-                if (fs.existsSync(imagePath)) {
-                    fs.unlinkSync(imagePath);
-                }
-            }
-
-            service.image =
-                `/uploads/services/${req.file.filename}`;
-        }
-
-        await service.save();
-
-        res.status(200).json({
-            success: true,
-            data: service
-        });
-
-    } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: error.message
-        });
+    if (req.body.title !== undefined) service.title = req.body.title.trim();
+    if (req.body.description !== undefined) service.description = req.body.description.trim();
+    if (req.body.active !== undefined) {
+        service.active = req.body.active === "true" || req.body.active === true;
     }
-};
 
-// Delete Service
-const deleteService = async (req, res) => {
-    try {
-
-        const service = await Service.findById(req.params.id);
-
-        if (!service) {
-            return res.status(404).json({
-                success: false,
-                message: "Service not found"
-            });
-        }
-
-        // Delete image file
+    if (req.file) {
         if (service.image) {
+            const imageName = service.image.split("/").pop();
+            const oldPath = path.join(__dirname, "../uploads/services", imageName);
+            if (fs.existsSync(oldPath)) {
+                fs.unlinkSync(oldPath);
+            }
+        }
+        service.image = `/uploads/services/${req.file.filename}`;
+    }
 
-            const imageName =
-                service.image.split("/").pop();
+    await service.save();
 
-            const imagePath = path.join(
-                __dirname,
-                "../uploads/services",
-                imageName
-            );
+    const response = service.toObject();
 
+    res.status(200).json({
+        success: true,
+        data: {
+            ...response,
+            image: getFullImageUrl(req, response.image)
+        }
+    });
+
+    setImmediate(() => {
+        logActivity({
+            userId: req.user?.id || null,
+            action: 'SERVICE_UPDATED',
+            details: {
+                serviceId: service._id,
+                title: service.title,
+                active: service.active,
+                updatedFields: Object.keys(req.body)
+            },
+            req
+        });
+    });
+});
+
+// =========================
+// SOFT DELETE (Move to Trash)
+// =========================
+const deleteService = asyncHandler(async (req, res) => {
+    const service = await Service.findOne({
+        _id: req.params.id,
+        isDeleted: false
+    });
+
+    if (!service) {
+        return res.status(404).json({
+            success: false,
+            message: "Service not found"
+        });
+    }
+
+    service.isDeleted = true;
+    await service.save();
+
+    res.status(200).json({
+        success: true,
+        message: "Service moved to trash successfully"
+    });
+
+    setImmediate(() => {
+        logActivity({
+            userId: req.user?.id || null,
+            action: 'SERVICE_DELETED',
+            details: {
+                serviceId: service._id,
+                title: service.title
+            },
+            req
+        });
+    });
+});
+
+// =========================
+// GET TRASHED SERVICES
+// =========================
+const getTrash = asyncHandler(async (req, res) => {
+    const trashedServices = await Service.find({ isDeleted: true })
+        .sort({ updatedAt: -1 })
+        .lean();
+
+    const formattedServices = trashedServices.map(service => ({
+        ...service,
+        image: getFullImageUrl(req, service.image)
+    }));
+
+    res.status(200).json({
+        success: true,
+        data: formattedServices,
+        count: formattedServices.length
+    });
+});
+
+// =========================
+// GET TRASH COUNT (For Badges)
+// =========================
+const getTrashCount = asyncHandler(async (req, res) => {
+    const count = await Service.countDocuments({ isDeleted: true });
+    res.status(200).json({
+        success: true,
+        count: count
+    });
+});
+
+// =========================
+// RESTORE SERVICE
+// =========================
+const restoreService = asyncHandler(async (req, res) => {
+    const service = await Service.findOne({
+        _id: req.params.id,
+        isDeleted: true
+    });
+
+    if (!service) {
+        return res.status(404).json({
+            success: false,
+            message: "Service not found in trash"
+        });
+    }
+
+    service.isDeleted = false;
+    await service.save();
+
+    res.status(200).json({
+        success: true,
+        message: "Service restored successfully",
+        data: {
+            ...service.toObject(),
+            image: getFullImageUrl(req, service.image)
+        }
+    });
+
+    setImmediate(() => {
+        logActivity({
+            userId: req.user?.id || null,
+            action: 'SERVICE_RESTORED',
+            details: {
+                serviceId: service._id,
+                title: service.title
+            },
+            req
+        });
+    });
+});
+
+// =========================
+// PURGE SERVICE (Permanent Delete)
+// =========================
+const purgeService = asyncHandler(async (req, res) => {
+    const service = await Service.findOne({
+        _id: req.params.id,
+        isDeleted: true
+    });
+
+    if (!service) {
+        return res.status(404).json({
+            success: false,
+            message: "Service not found in trash"
+        });
+    }
+
+    if (service.image) {
+        const imageName = service.image.split("/").pop();
+        const imagePath = path.join(__dirname, "../uploads/services", imageName);
+        if (fs.existsSync(imagePath)) {
+            fs.unlinkSync(imagePath);
+        }
+    }
+
+    await service.deleteOne();
+
+    res.status(200).json({
+        success: true,
+        message: "Service permanently deleted"
+    });
+
+    setImmediate(() => {
+        logActivity({
+            userId: req.user?.id || null,
+            action: 'SERVICE_PURGED',
+            details: {
+                serviceId: service._id,
+                title: service.title
+            },
+            req
+        });
+    });
+});
+
+// =========================
+// EMPTY ALL TRASH (Bulk Purge)
+// =========================
+const emptyTrash = asyncHandler(async (req, res) => {
+    const trashedServices = await Service.find({ isDeleted: true });
+
+    if (trashedServices.length === 0) {
+        return res.status(200).json({
+            success: true,
+            message: "Trash is already empty",
+            count: 0
+        });
+    }
+
+    trashedServices.forEach(service => {
+        if (service.image) {
+            const imageName = service.image.split("/").pop();
+            const imagePath = path.join(__dirname, "../uploads/services", imageName);
             if (fs.existsSync(imagePath)) {
                 fs.unlinkSync(imagePath);
             }
         }
+    });
 
-        await service.deleteOne();
+    await Service.deleteMany({ isDeleted: true });
 
-        res.status(200).json({
-            success: true,
-            message: "Service deleted successfully"
+    res.status(200).json({
+        success: true,
+        message: `${trashedServices.length} services permanently deleted`,
+        count: trashedServices.length
+    });
+
+    setImmediate(() => {
+        logActivity({
+            userId: req.user?.id || null,
+            action: 'SERVICES_EMPTY_TRASH',
+            details: {
+                count: trashedServices.length
+            },
+            req
         });
-
-    } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: error.message
-        });
-    }
-};
+    });
+});
 
 module.exports = {
     createService,
     getServices,
     getServiceById,
     updateService,
-    deleteService
+    deleteService,
+    getTrash,
+    getTrashCount,
+    restoreService,
+    purgeService,
+    emptyTrash
 };

@@ -6,12 +6,55 @@ const {
     getTestimonials,
     getTestimonialById,
     updateTestimonial,
-    deleteTestimonial
+    deleteTestimonial,
+    getTrashTestimonials,
+    getTrashCount,
+    restoreTestimonial,
+    purgeTestimonial,
+    emptyTrash
 } = require("../controllers/testimonialController");
 
 const protect = require("../middleware/authMiddleware");
 const adminOnly = require("../middleware/adminMiddleware");
 const upload = require("../middleware/testimonialUpload");
+
+// ================================================================
+// TRASH ROUTES (MUST BE BEFORE /:id ROUTES)
+// ================================================================
+
+/**
+ * GET /api/testimonials/trash
+ * Get all soft-deleted testimonials (Admin only)
+ */
+router.get("/trash", protect, adminOnly, getTrashTestimonials);
+
+/**
+ * GET /api/testimonials/trash/count
+ * Get count of trashed testimonials for badge (Admin only)
+ */
+router.get("/trash/count", protect, adminOnly, getTrashCount);
+
+/**
+ * PUT /api/testimonials/restore/:id
+ * Restore a testimonial from trash (Admin only)
+ */
+router.put("/restore/:id", protect, adminOnly, restoreTestimonial);
+
+/**
+ * DELETE /api/testimonials/purge/:id
+ * Permanently delete a specific testimonial from trash (Admin only)
+ */
+router.delete("/purge/:id", protect, adminOnly, purgeTestimonial);
+
+/**
+ * DELETE /api/testimonials/empty-trash
+ * Empty entire testimonial trash (Admin only)
+ */
+router.delete("/empty-trash", protect, adminOnly, emptyTrash);
+
+// ================================================================
+// CRUD ROUTES (KEEP AT THE BOTTOM)
+// ================================================================
 
 /**
  * @swagger
@@ -29,7 +72,6 @@ const upload = require("../middleware/testimonialUpload");
  *             type: object
  *             required:
  *               - name
- *               - position
  *               - message
  *             properties:
  *               name:
@@ -64,10 +106,17 @@ router.post(
  *         name: page
  *         schema:
  *           type: integer
+ *         description: Page number
  *       - in: query
  *         name: limit
  *         schema:
  *           type: integer
+ *         description: Number of records per page
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Search by name, position, or message
  *     responses:
  *       200:
  *         description: List of testimonials
