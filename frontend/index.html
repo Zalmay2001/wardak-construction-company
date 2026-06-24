@@ -34,6 +34,7 @@
           <li><a href="#about">About Us</a></li>
           <li><a href="#services">Services</a></li>
           <li><a href="#projects">Projects</a></li>
+          <li><a href="#testimonials">Testimonials</a></li>
           <li><a href="#credentials">Credentials</a></li>
           <li><a href="#contact">Contact Us</a></li>
         </ul>
@@ -104,64 +105,7 @@
 
     <div class="container">
       <h2 class="section-title center">Our Services</h2>
-
-      <div class="service-grid">
-
-        <div class="service-card">
-          <i class="fa-solid fa-house"></i>
-          <h3>Residential Construction</h3>
-          <p>
-            Modern and durable residential projects designed for comfort,
-            safety, and long-term value.
-          </p>
-        </div>
-
-        <div class="service-card">
-          <i class="fa-solid fa-building"></i>
-          <h3>Commercial Construction</h3>
-          <p>
-            Professional office buildings, business centers, and commercial
-            infrastructure projects.
-          </p>
-        </div>
-
-        <div class="service-card">
-          <i class="fa-solid fa-road"></i>
-          <h3>Road & Infrastructure</h3>
-          <p>
-            High-quality roads, bridges, and infrastructure development
-            projects across Afghanistan.
-          </p>
-        </div>
-
-        <div class="service-card">
-          <i class="fa-solid fa-screwdriver-wrench"></i>
-          <h3>Building Renovation</h3>
-          <p>
-            Renovation and modernization services for homes, offices,
-            schools, and facilities.
-          </p>
-        </div>
-
-        <div class="service-card">
-          <i class="fa-solid fa-compass-drafting"></i>
-          <h3>Architecture & Design</h3>
-          <p>
-            Creative architectural planning and engineering design solutions
-            for modern projects.
-          </p>
-        </div>
-
-        <div class="service-card">
-          <i class="fa-solid fa-helmet-safety"></i>
-          <h3>Project Management</h3>
-          <p>
-            Professional project supervision, planning, scheduling, and
-            quality control services.
-          </p>
-        </div>
-
-      </div>
+      <div class="service-grid" id="serviceGrid"></div>
     </div>
 
   </section>
@@ -214,39 +158,13 @@
   </section>
 
   <!-- Testimonials -->
-  <section class="testimonials section">
+  <section class="testimonials section" id="testimonials">
 
     <div class="container">
       <h2 class="section-title center">Client Testimonials</h2>
 
-      <div class="testimonial-grid">
+      <div class="testimonial-grid" id="testimonialGrid">
 
-        <div class="testimonial-card">
-          <p>
-            “Wardak Construction Company completed our building project with
-            professionalism, quality workmanship, and on-time delivery.”
-          </p>
-
-          <h4>- Ahmad Rahimi</h4>
-        </div>
-
-        <div class="testimonial-card">
-          <p>
-            “Their engineering team provided excellent project management and
-            modern construction solutions.”
-          </p>
-
-          <h4>- Karimullah Safi</h4>
-        </div>
-
-        <div class="testimonial-card">
-          <p>
-            “Highly recommended for infrastructure and commercial construction
-            projects in Afghanistan.”
-          </p>
-
-          <h4>- Noor Construction Group</h4>
-        </div>
 
       </div>
     </div>
@@ -282,20 +200,23 @@
         </div>
       </div>
 
-      <form class="contact-form">
+      <form class="contact-form" id="contactForm">
 
-        <input type="text" placeholder="Your Name" required>
-        <input type="email" placeholder="Your Email" required>
-        <input type="text" placeholder="Subject">
+        <input type="text" id="name" placeholder="Your Name" required>
 
-        <textarea rows="5" placeholder="Your Message"></textarea>
+        <input type="email" id="email" placeholder="Your Email" required>
 
-        <button type="submit" class="btn">Send Message</button>
+        <input type="text" id="phone" placeholder="Your Phone Number" required>
+
+        <input type="text" id="subject" placeholder="Subject" required>
+
+        <textarea id="message" rows="5" placeholder="Your Message" required></textarea>
+
+        <button type="submit" class="btn">
+          Send Message
+        </button>
 
       </form>
-
-    </div>
-
   </section>
 
   <!-- Footer -->
@@ -330,7 +251,7 @@
 
   </footer>
   <script src="./script.js"></script>
-  <script src="./projects.js"></script>
+
 </body>
 
 </html>
